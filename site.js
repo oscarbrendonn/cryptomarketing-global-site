@@ -100,6 +100,43 @@
 
 /* End Global Google Ads measurement. */
 
+/* Global Telegram contact conversion: actual support-link activation only. */
+(() => {
+  'use strict';
+  if (!['cryptomarketing.global', 'www.cryptomarketing.global'].includes(location.hostname) || window.__globalTelegramContactTracking) return;
+  window.__globalTelegramContactTracking = true;
+  let lastClick = -Infinity;
+  document.addEventListener('click', event => {
+    if (!event.isTrusted || event.defaultPrevented || event.button > 0) return;
+    const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+    if (!link || link.hasAttribute('download')) return;
+    let destination;
+    try { destination = new URL(link.href, location.href); } catch (_) { return; }
+    if (destination.protocol !== 'https:' || !['t.me', 'telegram.me', 'www.t.me', 'www.telegram.me'].includes(destination.hostname.toLowerCase()) || destination.pathname.replace(/\/$/, '').toLowerCase() !== '/oscarbrencyrpto') return;
+    if (typeof window.gtag !== 'function' || Date.now() - lastClick < 1000) return;
+    lastClick = Date.now();
+    const sameTab = (!link.target || link.target === '_self') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    const params = {send_to: 'AW-18475015064/I9oZCPzOuMEdEJi3yelE'};
+    if (sameTab) {
+      // Keep navigation reliable even when measurement is blocked or unavailable.
+      let continued = false;
+      const resume = () => {
+        if (continued) return;
+        continued = true;
+        window.location.assign(destination.href);
+      };
+      event.preventDefault();
+      params.event_callback = resume;
+      params.event_timeout = 800;
+      window.setTimeout(resume, 850);
+    }
+    // Existing consent defaults/updates apply; this never grants cookie consent.
+    // Do not send the Telegram draft text or count unrelated bot/referral links.
+    try { window.gtag('event', 'conversion', params); } catch (_) { params.event_callback?.(); }
+  });
+})();
+/* End Global Telegram contact conversion. */
+
 /* Shared appearance control: preference persists across pages and languages. */
 (() => {
   const root = document.documentElement;
