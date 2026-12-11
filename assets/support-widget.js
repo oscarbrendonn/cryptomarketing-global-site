@@ -36,9 +36,11 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !form.reportValidity()) return;
-    if (form.elements.website.value) { status.textContent = texts.failed; return; }
+    const honey = form.elements.namedItem('_honey') || form.elements.namedItem('website');
+    if (honey?.value) { status.textContent = texts.failed; return; }
     const email = form.elements.email.value.trim();
     const message = form.elements.message.value.trim();
+    if (/\bxnxx\b/iu.test(message)) { status.textContent = texts.failed; return; }
     if (!message) { form.elements.message.focus(); return; }
     busy = true; submit.disabled = true; submit.textContent = texts.sending; status.textContent = '';
     const controller = new AbortController();
@@ -48,7 +50,7 @@
       const response = await fetch(form.action, {
         method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify({email, message, page:canonical, language:document.documentElement.lang,
-          _subject:form.dataset.subject, _template:'table', _captcha:'false', _honey:''}),
+          _subject:form.dataset.subject, _template:'table', _captcha:'false', _honey:'', _blacklist:'xnxx'}),
         signal:controller.signal, credentials:'omit', referrerPolicy:'origin'
       });
       const result = await response.json();
