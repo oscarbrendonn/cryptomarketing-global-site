@@ -11,6 +11,7 @@
   const placeholder = document.createElement('div');
   placeholder.id = 'cmp-intro-placeholder';
   const mark = document.createElement('img');
+  mark.fetchPriority = 'high';
   mark.src = '/assets/intro/logo-512.png'; mark.alt = ''; mark.width = 112; mark.height = 112;
   const full = new URL(location.pathname + location.search, location.origin);
   full.searchParams.delete('intro'); full.searchParams.set('view','full');
@@ -95,7 +96,7 @@
   timer = setTimeout(() => { controller.abort(); cleanup(); }, 12000);
   addEventListener('scroll', schedule, {passive:true});
   addEventListener('resize', schedule, {passive:true});
-  fetch('/assets/intro/document.txt?v=20261026-seo3', {signal:controller.signal}).then(response => {
+  fetch('/assets/intro/document.txt?v=priority1', {signal:controller.signal}).then(response => {
     if (!response.ok) throw Error('Intro unavailable');
     return response.text();
   }).then(html => {

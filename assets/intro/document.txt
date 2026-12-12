@@ -176,15 +176,16 @@ html.cmp-inline-intro:not(.reduced-motion) .track { height:100vh; }
     return a; })();
 
   // Tiles and the brand mark live in one 3D world
+  // Outer exchange rings are invisible at rest. Keep their eager sources for fast scroll.
+  const exOnly = new Set(EXK.filter(k => k.startsWith('ex-')));
   const world = $('world');
   world.innerHTML = '<i class="orb"></i>'.repeat(5) +
-    order.map(k => `<i class="t" data-logo="${esc(k)}"><img src="/assets/intro/logos/${L[k][0]}" alt="" decoding="async"><span class="nm" dir="auto">${esc(L[k][1])}</span></i>`).join('') + '<div class="mk" id="mk"><img src="/assets/intro/logo-512.png" alt=""></div>';
+    order.map(k => `<i class="t" data-logo="${esc(k)}"><img${exOnly.has(k) ? ' fetchpriority="low"' : ''} src="/assets/intro/logos/${L[k][0]}" alt="" decoding="async"><span class="nm" dir="auto">${esc(L[k][1])}</span></i>`).join('') + '<div class="mk" id="mk"><img src="/assets/intro/logo-512.png" alt=""></div>';
   const orbs = [...world.querySelectorAll('.orb')];
 
   // Even orbits around the mark: the biggest names closest to it, the exchange directory on the two outer rings
   const inner = ['binance', 'cmc', 'gecko', 'telegram', 'x', 'solana', 'eth', 'dexscreener', 'pump', 'tiktok', 'okx'];
   const middle = ['bybit', 'mexc', 'gate', 'cdc', 'bnb', 'base', 'dextools', 'gmgn', 'birdeye', 'jupiter', 'solscan', 'geckoterminal', 'robinhood', 'discord', 'reddit', 'bitget', 'bitmart', 'certik'];
-  const exOnly = new Set(EXK.filter(k => k.startsWith('ex-')));
   const exList = order.filter(k => exOnly.has(k)), half = Math.ceil(exList.length / 2);
   const ringKeys = [inner, middle, order.filter(k => !inner.includes(k) && !middle.includes(k) && !exOnly.has(k)), exList.slice(0, half), exList.slice(half)];
   const RING_N = ringKeys.map(r => r.length), RING_K = [0.62, 1, 1.42, 1.9, 2.32];
